@@ -4,7 +4,7 @@
 
 ### 담당업무
 
-개발팀장, 백엔드 · 프론트엔드 · Unity · 키오스크 런처 · CI/CD 전반 개발 및 관리, AI 에이전트 기반 개발 하네스 설계·구축
+개발팀장, 백엔드 · 프론트엔드 · Unity · 모바일 앱 · 키오스크 런처 · 측정 엔진 안정화 · CI/CD 전반 개발 및 관리, AI 에이전트 기반 개발 하네스 설계·구축
 
 ### 프로젝트
 
@@ -35,7 +35,7 @@
   - **What:** 스마트미러 기반 체형·체성분·체력 측정 서비스의 멀티 테넌트 API 서버 개발 및 운영
   - **How:**
     - 체형·자세·스크리닝·골프·다이어트·kids/teens 등 도메인별 PDF 리포트 v2 API 신규 설계·런칭 (v2.4 → v2.9 단독 주도)
-      - 4개 언어(한국어·영어·일본어·번체 중국어) 다국어 리포트 및 미지원 언어 자동 폴백 구현
+      - 5개 언어(한국어·영어·일본어·번체 중국어·태국어) 다국어 리포트 및 미지원 언어 자동 폴백 구현
     - Fitness 체력측정 저장·판정 시스템 신규 설계 — 17종 측정 항목, 연령대별 측정 그룹 카탈로그, 항목 → 섹션 → 영역 → 종합 등급 판정 체계 구축
     - `grade-criteria` 판정 기준 번들 API 설계 — 클라우드 단선 시에도 앱에서 서버와 동일한 기준으로 등급 재현 가능하도록 오프라인 판정 지원
     - 지역·레거시·구독 등급에 얽혀 있던 기능 분기를 `구독 여부 / sw_edition / service_mode` 3축의 SW Edition 체계로 재설계하고 미러 펌웨어 하위호환 및 백필 마이그레이션 수행
@@ -44,14 +44,32 @@
     - Admin 로그인 Microsoft Entra ID(OIDC) 전환 및 Admin 구독 관리 시스템 구축, Stripe 결제 연동
     - 자세 측정 등급 경계값을 `round → floor` 방식으로 일관화하고 심각도 기반 worst-item 및 예측모델 rank 기준 재정의
     - 회원 생성 레이스 컨디션에 의한 중복 계정을 MySQL Named Lock으로 방지하고 디바이스 토큰 인증 취약점 수정
-    - 테스트 체계가 없던 레포에 단위 테스트 96건 + E2E 테스트 581건 구축, 운영 DB 오접속 가드 및 Firebase lazy init을 적용하여 E2E 하네스 안정화
+    - 외부 데이터 API 키 발급 체계 구축 — 미러 단위 키, Studio·Admin 관리 API, 호출 한도 설정, 재발급 후 키 교체 대기 상태 설계
+    - 민첩성 데이터 API 구현 및 Unity 결과값 일치, 측정 등록 멱등 키 도입으로 결과 데이터 불일치 해소
+    - 전화번호 정규화 및 UNIQUE 3단계 마이그레이션으로 중복 회원 생성 경로 차단, 인증·권한 보안 강화
+    - 테스트 체계가 없던 레포에 단위 테스트 약 700건 + E2E 테스트 약 790건 구축, 운영 DB 오접속 가드 및 Firebase lazy init을 적용하여 E2E 하네스 안정화
     - 미사용 BullMQ·Redis·MongoDB·Firebase 코드 제거, RabbitMQ 재연결 무한 루프 수정, Region Mirror → Center 데이터 모델 정리, 파일 백업을 Azure Blob 직통 스트림 업로드로 전환
   - **Impact:**
     - 리포트 v2 런칭 및 Fitness 신규 사업 라인의 백엔드 기반 구축
     - SW Edition 상품화 및 구독 기반 서비스 확장을 위한 백엔드 구조 확보
-    - 일본·대만 해외 서비스 확장 기반 확보 및 다국어 표시 장애 0건화
+    - 일본·대만·태국 해외 서비스 확장 기반 확보 및 다국어 표시 장애 0건화
     - App Store 반려 이슈 해소 및 카메라 없는 매장·오프라인 환경까지 서비스 적용 범위 확대
     - 테스트 자동화 및 기술 부채 정리를 통해 서비스 안정성과 유지보수성 향상
+
+- OUTBODY Data API — 외부 연동 API 서버 (2026.10 ~ 현재)
+
+  - **What:** 고객사가 측정 결과를 자사 CRM·앱에서 활용할 수 있도록 제공하는 외부 연동 API 서버 신규 구축
+  - **How:**
+    - NestJS + Fastify + Kysely 기반 서버를 설계하고 API 키 검증 → 구독 판정 → 호출 한도 순의 공통 가드 파이프라인과 사용량 집계 구현
+    - 회원 식별, 전신·간편 스캔, 카테고리별 최신 측정, 체력·민첩성, 바디 분석 조회 API 구현
+    - 등급과 산출값을 판정 기준 번들 및 Unity·Studio 계산과 일치시키고 미측정 값을 일관되게 처리
+    - 제공 감사 기록(1년 보존), 응답 캐시 금지, 로그 내 연락처·키 마스킹, 측정 데이터 비공개 회원 차단 적용
+    - OpenAPI·코드표 기반 개발자 문서 사이트 생성, API 버전·변경 고지 정책 수립
+    - 개인정보 없는 데모 데이터 스크립트, 단위·E2E 테스트 약 250건, dev/prod 자동 배포 및 PR 테스트 구축
+  - **Impact:**
+    - 측정 데이터를 외부 시스템에 제공하는 신규 연동 채널 기반 마련
+    - 미러·앱·Studio와 동일한 기준의 측정값을 외부에 제공하여 데이터 신뢰성 확보
+    - 개인정보 제공 이력과 동의 상태를 추적할 수 있는 구조 확보
 
 - Fittrix Admin — 운영 관리자 콘솔 (2026.02 ~ 현재)
 
@@ -61,6 +79,7 @@
     - 인증·사이드바 레이아웃·API 클라이언트 구조 설계 및 Microsoft Entra ID(Teams 조직 계정) OIDC 로그인 전환
     - 테마/모드/버전, 그룹·미러·관리자 계정, QnA·문의, CDN 관리, 키오스크 공지사항 기능 단독 구현
     - 구독·결제내역 관리 화면 구축 — 플랜·미러별 집계 및 수기/정기 결제 판단 기능 구현
+    - 외부 데이터 API 관리 화면 구축 — 통합 현황, 미러별 호출 현황 차트, 키 회수 및 전체 키 이력
   - **Impact:**
     - 백엔드 임베디드 jQuery 구조를 독립 서비스로 분리하여 유지보수성과 확장성 확보
     - B2B 구독·결제 운영 기능을 독립 콘솔로 일원화
@@ -76,6 +95,9 @@
     - Recharts 및 커스텀 차트 시각화 구현, 결측월 라인 끊김·라벨 클리핑 문제 해결
     - InBody·MBTI Unity WebGL을 `postMessage` 브릿지로 연동
     - TanStack Query optimistic update 적용 및 `queryClient` 싱글톤화로 캐싱 버그 제거
+    - 외부 데이터 연동 설정 구현 — API 키 발급, IP 화이트리스트, 연결 테스트
+    - 키즈·틴즈 점수 표기와 연령군 배지, 등급 기준 그래프 색상 통일, 측정일(`evaluation_dt`) 기준 표기 등 리포트 상세 정합성 개선
+    - Unity WebGL 다국어 크래시 및 비한국어 하이드레이션 불일치 해결, 5개 언어 번역을 Unity 언어팩 기준으로 정렬
   - **Impact:**
     - 레거시 React/Vite 구조를 Next.js 기반으로 현대화하여 유지보수성 향상
     - 결제 플로우 통합 및 구독 상태 관리로 B2B 과금 체계 정립
@@ -91,11 +113,12 @@
     - Fitness PDF 리포트 신규 구축 및 `@fx-fe/report-fitness` 패키지로 Studio·App 공용화
     - Chart.js 레이더 차트를 커스텀 SVG 차트로 대체하고 골프 스윙 탄도 등 도메인 특화 시각화 구현
     - A4 PDF 출력 대응 및 iOS Safari 스케일링 문제 해결로 화면과 인쇄 결과의 일관성 확보
-      - 4개 언어 리포트 지원, `x-language` 헤더 전파 및 미지원 locale 자동 폴백 구현
+      - 5개 언어 리포트 지원(태국어 폰트·행간·줄바꿈 대응 포함), `x-language` 헤더 전파 및 미지원 locale 자동 폴백 구현
+    - 인쇄 시 넘치는 v2 리포트 본문을 A4 한 장에 맞춰 자동 축소하는 auto-fit 구현
     - PDF 로직을 `@fx-fe/report-pdf` 공유 패키지로 추출하여 사용자 앱과 공용화
   - **Impact:**
     - 리포트 v2 사용자 접점을 완성하여 신규 매출 채널 기반 마련
-    - 일본·대만 서비스 확장에 대응하는 다국어 리포트 기반 확보
+    - 일본·대만·태국 서비스 확장에 대응하는 다국어 리포트 기반 확보
     - 웹 화면·PDF·모바일 환경 간 리포트 출력 일관성 확보
   - **Legacy → Now:** Vue + vue-i18n + @coreui/vue-chartjs → Next.js 15 · React 19 · 커스텀 SVG 차트 · react-chartjs-2 · react-i18next · Tailwind CSS
 
@@ -104,24 +127,45 @@
   - **What:** React + Vite 기반 사용자 앱을 Next.js로 이관하고 소셜 로그인·QR 로그인·Fitness·AI 리포트 사용자 흐름 구축
   - **How:**
     - React 19 + Vite + React Router DOM 7 기반 앱을 Next.js 15 App Router로 이관
-    - Unity WebView 래퍼인 FX-webview를 이용하여 iOS/Android 스토어 앱 구축 — JS 브릿지 규약, QR 딥링크(App Links/Universal Links), 쿠키 세션 유지, 스플래시·아이콘 대응
+    - React Native WebView 셸과 연동되는 iOS/Android 앱 사용자 흐름 구축
     - 카카오·구글·Apple OAuth 소셜 로그인 및 비밀번호 재설정·최초 설정 구현, 컨테이너 내부 `redirect_uri` 문제 해결
     - 키오스크 QR 로그인, FITNESS 탭·측정 결과·AI 리포트 화면 신규 구현
     - 마이페이지·프로필 수정·약관 동의 개편 및 회원가입 국가 자동 감지, 카카오 이름·gender fallback 적용
     - DOMPurify 적용, 쿠키 Secure 플래그 정리, Suspense 경계 처리로 prerender 빌드 오류 해결
+    - 마이페이지 언어 설정 및 로그인 직후 프로필 언어 동기화, 웰니스 AI 리포트 측정일별 조회·회차별 PDF 다운로드 구현
+    - 상체 중심 이동 궤적 표기, 서버 등급 기준 위험도 막대 보정 등 측정 결과 화면 고도화
   - **Impact:**
     - 웹과 네이티브 앱을 동일한 사용자 서비스 구조로 통합
     - 소셜·QR 로그인 도입으로 사용자 접근성과 편의성 향상
     - App Store 심사 대응 및 가입 실패 요인 개선
   - **Legacy → Now:** React 19 + Vite + React Router DOM 7 → Next.js 15 · OAuth(Kakao/Google/Apple) · Chart.js · QR Scanner · i18next · Tailwind CSS
 
+- OUTBODY 모바일 앱 — iOS/Android WebView 셸 (React Native) (2026.09 ~ 현재)
+
+  - **What:** 사용자 웹앱을 iOS/Android 앱으로 제공하는 React Native 기반 WebView 셸 개발
+  - **How:**
+    - React Native + `react-native-webview` 기반 셸 구현 및 Unity WebView 방식 검증 후 전환
+    - App Links·Universal Links·커스텀 스킴 딥링크와 QR 로그인 진입 처리, 환경별 호스트 유지 구현
+    - FCM 푸시 알림, 앱 아이콘, iOS 한국어·일본어 로컬라이제이션, 엣지 스와이프 뒤로가기 적용
+    - QA용 dev/prod 환경 전환과 릴리스 서명·App Store 업로드 절차 정비
+    - 기기 다크 모드에서 카카오 로그인 입력값이 보이지 않던 문제 등 WebView 호환성 문제 해결
+    - PR 자동 코드 리뷰 도입 및 `RELEASE.md`·QA 페이지 문서화
+  - **Impact:**
+    - 하나의 웹 서비스를 iOS/Android 앱으로 제공하는 구조 확보
+    - QA 환경 전환과 릴리스 절차 정비로 앱 검증·배포 과정 표준화
+
 - Unity 키오스크 클라이언트 — Wellness 미러 · Fitness · 국민체력100 (C#) (2026.02 ~ 현재)
 
   - **What:** 스마트미러 및 국민체력100 키오스크 3종의 공통 클라이언트 구조와 외부 측정기기 연동 개발
   - **How:**
-    - 국민체력100 키오스크용 외부 의료기기 통합 매니저 설계·구현 — 체성분(BC380s)·혈압(BP600)·악력(KL-114)·좌전굴(KL-115)·제자리멀리뛰기(KL-M100)·반복달리기(K-100)·UWB·벽패스 등 8종 USB Serial/TCP 드라이버 및 프로토콜 파서 구현
+    - 국민체력100 키오스크용 외부 의료기기 통합 매니저 설계·구현 — 체성분(BC380s)·혈압(BP600)·악력(KL-114)·좌전굴(KL-115)·제자리멀리뛰기(KL-M100)·반복달리기(K-100)·UWB·벽패스 등 8종 USB Serial/TCP/MQTT 연동 및 프로토콜 파서 구현
     - VID/PID·Serial Number 기반 포트 자동 매핑, Mono SerialPort 세마포 충돌 회피를 위한 TX 워커 스레드 적용
     - 운영 빌드용 진단 HUD를 구현하여 현장 장비 세팅 및 장애 진단 부담 감소
+    - UWB 측정 모듈(반복달리기·6분걷기·일리노이) 구현, USB → TCP → MQTT 단일 경로로 통신 전환
+    - 벽패스 측정 앱 TCP 연동 — 자동 실행·워치독 복구, 결과 중복 제거, 칼리브레이터 관리자 탭 구현
+    - 외부기기 수신 끊김 자동 재연결 및 존별 연결 점검 기능 구현
+    - 엔진 통신을 Unity TCP 서버 구조로 전환하여 릴레이 제거
+    - 박람회용 워크인 세션 매니저 구현
     - 백엔드 API 매니저·QR 로그인 매니저·사용자 세션 공통 모듈 구현 및 3개 앱에서 재사용
     - Fitness 앱의 등급 판정 로직을 전면 제거하고 서버 단일 소스로 전환 — 판정 기준 번들 해석기·집계기 + ETag 캐시 + 오프라인 폴백으로 네트워크 단절 상황에서도 측정 가능하도록 구현
     - 런처 연동 프로토콜(APP_READY 핸드셰이크·부팅 진행률·앱 스위칭·세션 보관)을 미러/Fitness 양쪽에 구현하여 앱 전환 시 로그인 상태 유지
@@ -133,6 +177,31 @@
     - Unity 3개 앱에서 공통 인증·세션·API 모듈을 재사용할 수 있는 구조 확보
     - 현장 장비 설치·장애 대응 및 키오스크 운영 편의성 개선
 
+- 국민체력100 키오스크 API·런처·벽패스 (2026.04 ~ 2026.09)
+
+  - **What:** 국민체력100 키오스크의 측정 백엔드, 전용 런처, 벽패스 측정 앱 연동 개발
+  - **How:**
+    - NestJS · MongoDB 기반 API 서버 구현 — 센터 동기화, 디바이스 인증, 측정 세션·결과 저장, 외부 시스템 즉시 송신
+    - 이름·생년월일 조회와 휴대폰 뒷자리 인증을 결합한 QR 로그인 및 동명이인 선택 흐름 구현
+    - 고시 기준표 기반 등급 산정, 항목별 측정값 스키마 검증, 숏링크 결과 리포트 구현
+    - Admin OIDC 로그인, 디바이스·센터·소프트웨어 버전 관리 화면, Jest·Supertest E2E 테스트 구축
+    - Electron 런처 구현 — 병렬 Range 다운로드·이어받기, 존별 엔진/벽패스 설치 분기, 태그 기반 자동 배포
+    - Python 벽패스 측정 앱 전송 방식을 시리얼에서 TCP로 전환하고 헤드리스 실행·외부 설정 파일 지원
+  - **Impact:**
+    - 예약 확인부터 측정, 등급 산정, 결과 리포트까지 이어지는 키오스크 서비스 흐름 구축
+    - 존별 장비 구성에 맞춘 설치·업데이트 자동화로 현장 운영 부담 감소
+
+- 측정 엔진 프로세서 안정화 (C++) (2026.06 ~ 현재)
+
+  - **What:** 스마트미러 관절 추적 엔진의 현장 크래시·응답 지연 분석 및 안정화
+  - **How:**
+    - 크래시 미니덤프·진단 핸들러를 추가하고 Body Tracking SDK 필터 덮어쓰기에 대응하여 콜스택 증거 수집 체계 구축
+    - 현장 로그와 덤프를 분석해 크래시 발생 모듈을 특정하고 GPU TDR·센서 SDK 재시도로 인한 hang을 별건으로 분리
+    - 비동기 관절 생산자를 실험한 뒤 동기 파이프라인으로 정리, `TCP_NODELAY`·소켓 실패 응답 적용 및 기동 시간 2초 단축
+  - **Impact:**
+    - 재현이 어려운 현장 장애를 덤프와 로그 근거로 분석할 수 있는 기반 확보
+    - 엔진 응답성과 측정 안정성 개선
+
 - Fittrix Launcher — 키오스크 런처 (Electron + Vue) (2026.02 ~ 현재)
 
   - **What:** Wellness/Fitness 키오스크 앱의 설치·실행·업데이트·스위칭을 담당하는 런처 개발
@@ -143,6 +212,9 @@
     - locale별 다운로드 캐시를 적용하여 불필요한 재다운로드 방지
     - 버전 판정을 일원화하여 재설치 누락 및 구버전 실행 문제 해결
     - GitHub Actions 기반 런처 배포 워크플로우 구축
+    - 다운로드 chunk 단위 재시도·무응답 타임아웃·동시 연결 자동 강등으로 불안정한 네트워크 대응
+    - 부팅 대기 화면, 카메라 미검출 시 1회 자동 재부팅 후 관리자 안내, 앱 실행 확인 후 구버전 정리 구현
+    - 그룹별 언어 기본값 및 신규 배포 그룹을 정비하여 수동 업로드 제거
   - **Impact:**
     - 키오스크 앱 설치·업데이트·실행 과정을 자동화하여 현장 운영 부담 감소
     - 미러/Fitness 앱 간 안정적인 전환 및 세션 유지
@@ -411,11 +483,11 @@ MagicCloud 개발 담당, 보안 USB DB 담당
 
 | 분류 | 기술 |
 | --- | --- |
-| 언어 | Java, Kotlin, JavaScript, TypeScript, Python, C# |
+| 언어 | Java, Kotlin, JavaScript, TypeScript, Python, C#, C++ |
 | 프론트엔드 | Next.js, React, Angular, AngularJS, Vue, Svelte, SvelteKit, Vite, Tailwind CSS, Radix UI, TanStack Query, i18next, Webpack, Module Federation |
-| 백엔드 | Node.js, NestJS, Spring Boot, REST API, GraphQL, Socket.io, RabbitMQ |
+| 백엔드 | Node.js, NestJS, Fastify, Kysely, Spring Boot, REST API, GraphQL, Socket.io, RabbitMQ |
 | 아키텍처 | Monorepo, Turborepo, Micro Frontend Architecture, BFF, SSOT, 멀티 테넌트 아키텍처 |
-| 모바일·데스크톱 | Android, iOS WebView, Electron |
+| 모바일·데스크톱 | React Native, Android, iOS WebView, Firebase Cloud Messaging, Electron |
 | Unity·하드웨어 | Unity, USB Serial, TCP/IP, MQTT, WebGL |
 | 데이터베이스 | MySQL, MS-SQL, Oracle, MongoDB |
 | 시각화 | D3.js, Crossfilter.js, Chart.js, Recharts, SVG |
